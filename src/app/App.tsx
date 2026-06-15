@@ -104,7 +104,6 @@ export default function App() {
   };
 
   const handleOpenAccount = () => {
-    setAccountOpened(true);
     setKycData(beanBankKYCData);
     setScreen("bx-kyc-verify-simple");
   };
@@ -139,6 +138,7 @@ export default function App() {
 
   const completeLivenessCheck = () => {
     setKycVerified(true);
+    setAccountOpened(true);
     setScreen("bx-exchange");
   };
 

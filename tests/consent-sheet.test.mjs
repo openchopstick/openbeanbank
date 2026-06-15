@@ -26,7 +26,7 @@ assert.match(
 
 assert.match(
   appSource,
-  /const handleOpenAccount = \(\) => \{[\s\S]*?setAccountOpened\(true\);[\s\S]*?setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);[\s\S]*?\};/,
+  /const handleOpenAccount = \(\) => \{[\s\S]*?setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);[\s\S]*?\};/,
   "Opening a BeanExchange account should first confirm Bean Bank-provided KYC details.",
 );
 
@@ -41,14 +41,26 @@ assert.ok(
 
 assert.match(
   handleOpenAccountSource,
-  /setAccountOpened\(true\);[\s\S]*?setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);/,
+  /setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);/,
   "handleOpenAccount should populate Bean Bank KYC data before routing to KYC confirmation.",
+);
+
+assert.doesNotMatch(
+  handleOpenAccountSource,
+  /setAccountOpened\(true\)/,
+  "Opening a BeanExchange account should not mark the service opened before KYC completion.",
 );
 
 assert.doesNotMatch(
   handleOpenAccountSource,
   /setScreen\("bx-exchange"\);/,
   "handleOpenAccount should not route directly to the BeanExchange trading home.",
+);
+
+assert.match(
+  appSource,
+  /const completeLivenessCheck = \(\) => \{[\s\S]*?setKycVerified\(true\);[\s\S]*?setAccountOpened\(true\);[\s\S]*?setScreen\("bx-exchange"\);[\s\S]*?\};/,
+  "Completing liveness should mark the BeanExchange service opened before entering exchange.",
 );
 
 const forbiddenVisibleTerms = [
