@@ -500,6 +500,8 @@ function ConsentSheet({
   onCancel: () => void;
   t: (key: string) => string;
 }) {
+  const continueDisabled = !accountOpened && !consent;
+
   return (
     <div className="h-full bg-white flex flex-col">
       <div className="flex-1 overflow-y-auto px-6 py-6">
@@ -552,8 +554,16 @@ function ConsentSheet({
             {t("cancel")}
           </button>
           <button
-            onClick={onContinue}
-            className="flex-1 py-3 px-6 bg-[#0A4DA2] text-white rounded-xl font-semibold"
+            onClick={() => {
+              if (continueDisabled) return;
+              onContinue();
+            }}
+            disabled={continueDisabled}
+            className={`flex-1 py-3 px-6 rounded-xl font-semibold transition-colors ${
+              continueDisabled
+                ? "bg-[#d1d1d6] text-white cursor-not-allowed"
+                : "bg-[#0A4DA2] text-white"
+            }`}
           >
             {accountOpened ? t("go") : t("okContinue")}
           </button>
