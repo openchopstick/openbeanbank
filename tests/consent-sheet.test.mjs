@@ -23,3 +23,35 @@ assert.match(
   /onClick=\{\(\) => \{[\s\S]*?if \(continueDisabled\) return;[\s\S]*?onContinue\(\);[\s\S]*?\}\}/,
   "Continue button click handler should not continue while disabled.",
 );
+
+const forbiddenVisibleTerms = [
+  "Client ID",
+  "Redirect URL",
+  "API Key",
+  "Link ID",
+  "Token",
+  "Bank ID: bb",
+];
+
+for (const term of forbiddenVisibleTerms) {
+  assert.equal(
+    appSource.includes(term),
+    false,
+    `Embedded H5 user flow should not expose technical term: ${term}`,
+  );
+}
+
+const requiredH5Terms = [
+  "BeanExchange H5",
+  "由BeanExchange提供的H5服務",
+  "BeanExchange服務已開通",
+  "由Bean Bank提供",
+];
+
+for (const term of requiredH5Terms) {
+  assert.equal(
+    appSource.includes(term),
+    true,
+    `Embedded H5 flow should include user-facing copy: ${term}`,
+  );
+}
