@@ -24,6 +24,33 @@ assert.match(
   "Continue button click handler should not continue while disabled.",
 );
 
+assert.match(
+  appSource,
+  /const handleOpenAccount = \(\) => \{[\s\S]*?setAccountOpened\(true\);[\s\S]*?setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);[\s\S]*?\};/,
+  "Opening a BeanExchange account should first confirm Bean Bank-provided KYC details.",
+);
+
+const handleOpenAccountSource = appSource.match(
+  /const handleOpenAccount = \(\) => \{[\s\S]*?\n  \};/,
+)?.[0];
+
+assert.ok(
+  handleOpenAccountSource,
+  "App should define a handleOpenAccount function.",
+);
+
+assert.match(
+  handleOpenAccountSource,
+  /setAccountOpened\(true\);[\s\S]*?setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);/,
+  "handleOpenAccount should populate Bean Bank KYC data before routing to KYC confirmation.",
+);
+
+assert.doesNotMatch(
+  handleOpenAccountSource,
+  /setScreen\("bx-exchange"\);/,
+  "handleOpenAccount should not route directly to the BeanExchange trading home.",
+);
+
 const forbiddenVisibleTerms = [
   "Client ID",
   "Redirect URL",
