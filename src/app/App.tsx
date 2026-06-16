@@ -200,7 +200,7 @@ export default function App() {
 
   const completeDepositArrival = () => {
     setDepositStatus("completed");
-    setCashBalanceHkd(depositAmountHkd);
+    setCashBalanceHkd((balance) => balance + depositAmountHkd);
     setScreen("bx-deposit-complete");
   };
 
@@ -210,16 +210,28 @@ export default function App() {
   };
 
   const proceedToOrderConfirm = () => {
+    if (cashBalanceHkd < TRADE_AMOUNT_HKD) {
+      setScreen("bx-buy-btc");
+      return;
+    }
     setOrderStatus("confirming");
     setScreen("bx-order-confirm");
   };
 
   const submitTradeOrder = () => {
+    if (cashBalanceHkd < TRADE_AMOUNT_HKD) {
+      setScreen("bx-buy-btc");
+      return;
+    }
     setOrderStatus("processing");
     setScreen("bx-order-processing");
   };
 
   const fillTradeOrder = () => {
+    if (cashBalanceHkd < TRADE_AMOUNT_HKD) {
+      setScreen("bx-buy-btc");
+      return;
+    }
     setOrderStatus("filled");
     setCashBalanceHkd((balance) => balance - TRADE_AMOUNT_HKD);
     setBtcBalance((balance) => balance + TRADE_BTC_AMOUNT);
@@ -1430,6 +1442,8 @@ function BXOrderConfirm({
   onSubmit: () => void;
   t: (key: string) => string;
 }) {
+  const remainingAfterTrade = Math.max(cashBalanceHkd - TRADE_AMOUNT_HKD, 0);
+
   return (
     <div className="h-full bg-[#fafafa] flex flex-col">
       <div className="flex-1 overflow-y-auto px-5 py-6">
@@ -1438,7 +1452,7 @@ function BXOrderConfirm({
           <InfoRow label={t("tradingPair")} value="BTC/HKD" />
           <InfoRow label={t("buyAmount")} value={`${TRADE_BTC_AMOUNT} BTC`} />
           <InfoRow label={t("paymentAmount")} value={formatHkd(TRADE_AMOUNT_HKD)} />
-          <InfoRow label={t("remainingAfterTrade")} value={formatHkd(cashBalanceHkd - TRADE_AMOUNT_HKD)} />
+          <InfoRow label={t("remainingAfterTrade")} value={formatHkd(remainingAfterTrade)} />
         </div>
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
           <p className="text-xs text-amber-900 leading-relaxed">{t("orderRiskWarning")}</p>
@@ -1448,7 +1462,11 @@ function BXOrderConfirm({
         <button onClick={onBack} className="flex-1 py-3 bg-gray-100 text-gray-900 rounded-xl font-semibold text-sm">
           {t("editOrder")}
         </button>
-        <button onClick={onSubmit} className="flex-1 py-3 bg-black text-white rounded-xl font-semibold text-sm">
+        <button
+          disabled={cashBalanceHkd < TRADE_AMOUNT_HKD}
+          onClick={onSubmit}
+          className="flex-1 py-3 bg-black text-white rounded-xl font-semibold text-sm disabled:opacity-50"
+        >
           {t("submitOrder")}
         </button>
       </div>

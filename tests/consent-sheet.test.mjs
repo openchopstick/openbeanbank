@@ -197,14 +197,32 @@ assert.match(
 
 assert.match(
   appSource,
-  /const completeDepositArrival = \(\) => \{[\s\S]*?setDepositStatus\("completed"\);[\s\S]*?setCashBalanceHkd\(depositAmountHkd\);[\s\S]*?setScreen\("bx-deposit-complete"\);[\s\S]*?\};/,
-  "Balance should update only after BeanExchange confirms deposit arrival.",
+  /const completeDepositArrival = \(\) => \{[\s\S]*?setDepositStatus\("completed"\);[\s\S]*?setCashBalanceHkd\(\(balance\) => balance \+ depositAmountHkd\);[\s\S]*?setScreen\("bx-deposit-complete"\);[\s\S]*?\};/,
+  "Balance should add funds only after BeanExchange confirms deposit arrival.",
 );
 
 assert.match(
   appSource,
-  /const fillTradeOrder = \(\) => \{[\s\S]*?setOrderStatus\("filled"\);[\s\S]*?setCashBalanceHkd\(\(balance\) => balance - TRADE_AMOUNT_HKD\);[\s\S]*?setBtcBalance\(\(balance\) => balance \+ TRADE_BTC_AMOUNT\);[\s\S]*?setTradeOrder\(\{[\s\S]*?status: "filled"[\s\S]*?\}\);[\s\S]*?setScreen\("bx-trade-success"\);[\s\S]*?\};/,
+  /const fillTradeOrder = \(\) => \{[\s\S]*?if \(cashBalanceHkd < TRADE_AMOUNT_HKD\) \{[\s\S]*?setScreen\("bx-buy-btc"\);[\s\S]*?return;[\s\S]*?\}[\s\S]*?setOrderStatus\("filled"\);[\s\S]*?setCashBalanceHkd\(\(balance\) => balance - TRADE_AMOUNT_HKD\);[\s\S]*?setBtcBalance\(\(balance\) => balance \+ TRADE_BTC_AMOUNT\);[\s\S]*?setTradeOrder\(\{[\s\S]*?status: "filled"[\s\S]*?\}\);[\s\S]*?setScreen\("bx-trade-success"\);[\s\S]*?\};/,
   "Filled order should update HKD balance, BTC balance, order record, and success screen.",
+);
+
+assert.match(
+  appSource,
+  /const proceedToOrderConfirm = \(\) => \{[\s\S]*?if \(cashBalanceHkd < TRADE_AMOUNT_HKD\) \{[\s\S]*?setScreen\("bx-buy-btc"\);[\s\S]*?return;[\s\S]*?\}[\s\S]*?setOrderStatus\("confirming"\);[\s\S]*?setScreen\("bx-order-confirm"\);[\s\S]*?\};/,
+  "Order confirmation transition should guard against insufficient funds.",
+);
+
+assert.match(
+  appSource,
+  /const submitTradeOrder = \(\) => \{[\s\S]*?if \(cashBalanceHkd < TRADE_AMOUNT_HKD\) \{[\s\S]*?setScreen\("bx-buy-btc"\);[\s\S]*?return;[\s\S]*?\}[\s\S]*?setOrderStatus\("processing"\);[\s\S]*?setScreen\("bx-order-processing"\);[\s\S]*?\};/,
+  "Order submission transition should guard against insufficient funds.",
+);
+
+assert.match(
+  appSource,
+  /const remainingAfterTrade = Math\.max\(cashBalanceHkd - TRADE_AMOUNT_HKD, 0\);[\s\S]*?disabled=\{cashBalanceHkd < TRADE_AMOUNT_HKD\}[\s\S]*?onClick=\{onSubmit\}[\s\S]*?\{t\("submitOrder"\)\}/,
+  "Order confirmation screen should display non-negative remaining balance and disable submit when insufficient.",
 );
 
 assert.match(
