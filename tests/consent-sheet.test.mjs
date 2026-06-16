@@ -35,7 +35,13 @@ const removedKycSharingTerms = [
   "preFilled",
   "sharedByBeanBank",
   "consentToShare",
+  "bean-consent",
+  "ConsentSheet",
   "bx-kyc-verify-simple",
+  "bx-kyc-verify-full",
+  "bx-kyc-address",
+  "bx-kyc-idv",
+  "bx-kyc-liveness",
 ];
 
 for (const term of removedKycSharingTerms) {
@@ -104,4 +110,10 @@ assert.match(
   appSource,
   /const completeComplianceReview = \(\) => \{[\s\S]*?setComplianceReviewComplete\(true\);[\s\S]*?setReferralLinked\(true\);[\s\S]*?setAccountOpened\(true\);[\s\S]*?setKycVerified\(true\);[\s\S]*?setPhoneEmailVerified\(true\);[\s\S]*?setCryptoAssessmentComplete\(true\);[\s\S]*?setScreen\("bx-account-ready"\);[\s\S]*?\};/,
   "Compliance completion should open the account, link referral source, and route to success.",
+);
+
+assert.match(
+  appSource,
+  /const readyToSubmit = Object\.values\(formData\)\.every\(\(value\) => value\.trim\(\)\.length > 0\);/,
+  "Registration submit should stay disabled for whitespace-only values.",
 );

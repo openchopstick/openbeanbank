@@ -561,7 +561,7 @@ function BXRegisterAccount({
     email: initialData.email,
   });
 
-  const readyToSubmit = Object.values(formData).every(Boolean);
+  const readyToSubmit = Object.values(formData).every((value) => value.trim().length > 0);
 
   return (
     <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
