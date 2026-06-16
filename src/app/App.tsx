@@ -373,7 +373,7 @@ function BeanBankHome({
             <ChevronRight className="w-6 h-6 text-white" />
           </div>
           <p className="text-sm text-white/80">
-            {beanExchangeOpened ? t("enterBeanExchangeH5") : t("serviceProvidedBy")}
+            {beanExchangeOpened ? t("enterBeanExchangeService") : t("serviceProvidedBy")}
           </p>
         </button>
 
@@ -1393,9 +1393,9 @@ const translations: Record<Language, Record<string, string>> = {
     transfer: "Transfer",
     deposit: "Deposit",
     tradeCryptoNow: "Open BeanExchange virtual asset trading service",
-    serviceProvidedBy: "H5 service provided by BeanExchange",
+    serviceProvidedBy: "Service provided by BeanExchange",
     beanExchangeOpened: "BeanExchange service opened",
-    enterBeanExchangeH5: "Enter BeanExchange H5",
+    enterBeanExchangeService: "Enter BeanExchange service",
     myAccounts: "My Accounts",
     savingsAccount: "Savings Account",
     currentAccount: "Current Account",
@@ -1408,17 +1408,17 @@ const translations: Record<Language, Record<string, string>> = {
     back: "Back",
 
     // Consent
-    leavingBeanBank: "Enter BeanExchange H5 service",
+    leavingBeanBank: "Enter BeanExchange service",
     redirectNotice:
-      "You are entering an H5 service provided by BeanExchange. BeanExchange will provide account opening, virtual asset risk disclosure, and trading services.",
+      "You are entering a service provided by BeanExchange. BeanExchange will provide account opening, virtual asset risk disclosure, and trading services.",
     consentToShare:
       "We'd like your consent for Bean Bank to share your KYC details with BeanExchange to provide this service.",
     riskDisclosure:
       "Virtual assets are high-risk and not covered by the Investor Compensation Fund.",
     cancel: "Cancel",
     okContinue: "OK, Continue",
-    redirectingToBX: "Enter BeanExchange H5",
-    simpleRedirectNotice: "You are entering the BeanExchange H5 service.",
+    redirectingToBX: "Enter BeanExchange service",
+    simpleRedirectNotice: "You are entering the BeanExchange service.",
     go: "Go",
 
     // Mini App
@@ -1445,7 +1445,7 @@ const translations: Record<Language, Record<string, string>> = {
     // New KYC Flow
     verifyInformation: "Verify Your Information",
     reviewAndConfirm:
-      "Please review and confirm that Bean Bank may provide these KYC details to BeanExchange for this H5 service.",
+      "Please review and confirm that Bean Bank may provide these KYC details to BeanExchange for this service.",
     confirm: "Confirm",
     addressVerification: "Address Verification",
     uploadProofOfAddress: "Upload proof of address",
@@ -1476,7 +1476,7 @@ const translations: Record<Language, Record<string, string>> = {
     hkResident: "I am a Hong Kong resident with a valid HK address",
     age18Plus: "I am 18 years or older",
     personalDetails: "Personal Details",
-    providedInsideBeanBank: "BeanExchange H5 service inside Bean Bank",
+    providedInsideBeanBank: "BeanExchange service inside Bean Bank",
     preFilled: "Provided by Bean Bank",
     fullNameEn: "Full Legal Name (English)",
     fullNameZh: "Full Legal Name (Chinese)",
@@ -1545,9 +1545,9 @@ const translations: Record<Language, Record<string, string>> = {
     transfer: "轉賬",
     deposit: "存款",
     tradeCryptoNow: "開通BeanExchange虛擬資產交易服務",
-    serviceProvidedBy: "由BeanExchange提供的H5服務",
+    serviceProvidedBy: "由BeanExchange提供的服務",
     beanExchangeOpened: "BeanExchange服務已開通",
-    enterBeanExchangeH5: "進入BeanExchange H5",
+    enterBeanExchangeService: "進入BeanExchange服務",
     myAccounts: "我的賬戶",
     savingsAccount: "儲蓄賬戶",
     currentAccount: "往來賬戶",
@@ -1560,15 +1560,15 @@ const translations: Record<Language, Record<string, string>> = {
     back: "返回",
 
     // Consent
-    leavingBeanBank: "進入BeanExchange H5服務",
+    leavingBeanBank: "進入BeanExchange服務",
     redirectNotice:
-      "您即將進入由BeanExchange提供的H5服務。BeanExchange將提供開戶、虛擬資產風險披露及交易服務。",
+      "您即將進入由BeanExchange提供的服務。BeanExchange將提供開戶、虛擬資產風險披露及交易服務。",
     consentToShare: "我們希望獲得您的同意，由Bean Bank向BeanExchange分享您的資料（KYC詳情）以提供此服務。",
     riskDisclosure: "虛擬資產屬高風險投資，不受投資者賠償基金保障。",
     cancel: "取消",
     okContinue: "確定，繼續",
-    redirectingToBX: "進入BeanExchange H5",
-    simpleRedirectNotice: "您即將進入BeanExchange H5服務。",
+    redirectingToBX: "進入BeanExchange服務",
+    simpleRedirectNotice: "您即將進入BeanExchange服務。",
     go: "前往",
 
     // Mini App
@@ -1593,7 +1593,7 @@ const translations: Record<Language, Record<string, string>> = {
 
     // New KYC Flow
     verifyInformation: "驗證您的資料",
-    reviewAndConfirm: "請檢查並確認Bean Bank可向BeanExchange提供以下KYC資料，以便使用此H5服務。",
+    reviewAndConfirm: "請檢查並確認Bean Bank可向BeanExchange提供以下KYC資料，以便使用此服務。",
     confirm: "確認",
     addressVerification: "地址驗證",
     uploadProofOfAddress: "上傳地址證明",
@@ -1624,7 +1624,7 @@ const translations: Record<Language, Record<string, string>> = {
     hkResident: "我是香港居民，擁有有效香港地址",
     age18Plus: "我已年滿18歲或以上",
     personalDetails: "個人資料",
-    providedInsideBeanBank: "Bean Bank內的BeanExchange H5服務",
+    providedInsideBeanBank: "Bean Bank內的BeanExchange服務",
     preFilled: "由Bean Bank提供",
     fullNameEn: "全名（英文）",
     fullNameZh: "全名（中文）",

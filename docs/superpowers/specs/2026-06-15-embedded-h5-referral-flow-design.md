@@ -10,6 +10,9 @@ BeanExchange 分享 KYC 资料，完成 BeanExchange 的开户和交易前检查
 本 demo 只关注嵌入 H5 模式，不在终端用户流程中呈现 API 导流或 Omnibus
 模式的概念。
 
+“H5”只作为内部模式名称使用，不应出现在终端用户可见文案中。面向客户的页面
+应使用“BeanExchange 服务”“由 BeanExchange 提供的服务”等产品语言。
+
 ## 模式边界
 
 ### 嵌入 H5
@@ -59,6 +62,7 @@ Omnibus 模式中，BeanBank 通过机构账户面向 BeanExchange，并由 Bean
 - API Key 创建。
 - API Key 保存。
 - Link ID 展示或绑定。
+- 面向终端用户展示 “H5” 术语。
 - “BeanBank 通过 API Key 代表用户下单”这类文案。
 - Omnibus 账户、omnibus 持仓、omnibus 账本或机构账户流程。
 
@@ -67,7 +71,7 @@ Omnibus 模式中，BeanBank 通过机构账户面向 BeanExchange，并由 Bean
 ### BeanBank 首页
 
 入口 banner 应表达“开通”或“进入” BeanExchange 虚拟资产交易服务，不暗示
-API 连接，也不展示技术集成细节。
+API 连接，也不展示技术集成细节或 “H5” 术语。
 
 ### BeanBank 同意弹层
 
@@ -79,7 +83,7 @@ API 连接，也不展示技术集成细节。
 ### BeanExchange H5 欢迎页
 
 欢迎页应呈现 BeanExchange 作为服务提供方，可包含风险提示和开户行动按钮。
-页面不使用 OAuth、API、Token、API Key 或 Link ID 这类技术语言。
+页面不使用 H5、OAuth、API、Token、API Key 或 Link ID 这类技术语言。
 
 ### BeanExchange KYC 确认页
 
@@ -125,7 +129,7 @@ KYC 资料继续使用虚构 demo 数据，不存储或处理真实个人资料�
 实现时需要验证：
 
 - 同意开关打开前，继续按钮禁用。
-- H5 流程中不存在用户可见的 API 导流术语，例如 API Key、Client ID、
+- 终端用户可见流程中不存在 H5、API 导流术语，例如 API Key、Client ID、
   Redirect URL、Token 或 Link ID。
 - 主路径在完成同意、开户、KYC 确认和交易前检查后进入 BeanExchange 交易首页。
 - 项目仍可通过 `npm run build` 构建。

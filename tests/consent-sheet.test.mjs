@@ -64,6 +64,7 @@ assert.match(
 );
 
 const forbiddenVisibleTerms = [
+  "H5",
   "Client ID",
   "Redirect URL",
   "API Key",
@@ -80,17 +81,17 @@ for (const term of forbiddenVisibleTerms) {
   );
 }
 
-const requiredH5Terms = [
-  "BeanExchange H5",
-  "由BeanExchange提供的H5服務",
+const requiredServiceTerms = [
+  "Enter BeanExchange service",
+  "由BeanExchange提供的服務",
   "BeanExchange服務已開通",
   "由Bean Bank提供",
 ];
 
-for (const term of requiredH5Terms) {
+for (const term of requiredServiceTerms) {
   assert.equal(
     appSource.includes(term),
     true,
-    `Embedded H5 flow should include user-facing copy: ${term}`,
+    `Embedded flow should include user-facing service copy: ${term}`,
   );
 }
