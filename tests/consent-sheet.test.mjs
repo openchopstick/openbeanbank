@@ -17,6 +17,20 @@ const forbiddenVisibleTerms = [
   "VATP",
   "Omnibus",
   "Bank ID",
+  "佣金",
+  "返佣",
+  "季度結算",
+  "季度结算",
+  "經紀商管理台",
+  "经纪商管理台",
+  "Commission",
+  "Rebate",
+  "Quarterly Settlement",
+  "Broker Console",
+  "BeanBank代",
+  "BeanBank 代",
+  "BeanBank接觸",
+  "BeanBank 接触",
 ];
 
 for (const term of forbiddenVisibleTerms) {
@@ -82,6 +96,25 @@ for (const screen of requiredScreens) {
   );
 }
 
+const requiredTradingScreens = [
+  "bx-deposit-method",
+  "bx-deposit-instructions",
+  "bx-deposit-processing",
+  "bx-deposit-complete",
+  "bx-buy-btc",
+  "bx-order-confirm",
+  "bx-order-processing",
+  "bx-trade-success",
+];
+
+for (const screen of requiredTradingScreens) {
+  assert.equal(
+    appSource.includes(screen),
+    true,
+    `Embedded trading flow should include screen: ${screen}`,
+  );
+}
+
 const requiredUserCopy = [
   "開始註冊",
   "提交個人資料",
@@ -97,6 +130,31 @@ for (const copy of requiredUserCopy) {
     appSource.includes(copy),
     true,
     `Introducer onboarding flow should include user copy: ${copy}`,
+  );
+}
+
+const requiredTradingCopy = [
+  "入金金額",
+  "法幣入金",
+  "VA鏈上充值",
+  "生成入金指引",
+  "我已完成付款",
+  "模擬到賬",
+  "BeanExchange已確認到賬",
+  "資金及交易由BeanExchange處理，BeanBank不接觸您的資金。",
+  "買入BTC",
+  "確認買入",
+  "提交訂單",
+  "正在完成資金清算及資產託管",
+  "成功買入0.1 BTC",
+  "已成交",
+];
+
+for (const copy of requiredTradingCopy) {
+  assert.equal(
+    appSource.includes(copy),
+    true,
+    `Embedded trading flow should include user copy: ${copy}`,
   );
 }
 
@@ -116,4 +174,34 @@ assert.match(
   appSource,
   /const readyToSubmit = Object\.values\(formData\)\.every\(\(value\) => value\.trim\(\)\.length > 0\);/,
   "Registration submit should stay disabled for whitespace-only values.",
+);
+
+assert.match(
+  appSource,
+  /const \[depositAmountHkd, setDepositAmountHkd\] = useState\(DEFAULT_DEPOSIT_AMOUNT_HKD\);/,
+  "Trading flow should keep editable deposit amount in local state.",
+);
+
+assert.match(
+  appSource,
+  /const DEFAULT_DEPOSIT_AMOUNT_HKD = 500000;[\s\S]*?const TRADE_AMOUNT_HKD = 490000;[\s\S]*?const TRADE_BTC_AMOUNT = 0\.1;/,
+  "Trading flow should keep default deposit, trade amount, and BTC amount as explicit demo constants.",
+);
+
+assert.match(
+  appSource,
+  /const createDepositInstructions = \(method: DepositMethod, amount: number\) => \{[\s\S]*?setDepositMethod\(method\);[\s\S]*?setDepositAmountHkd\(amount\);[\s\S]*?setDepositStatus\("instructions"\);[\s\S]*?setScreen\("bx-deposit-instructions"\);[\s\S]*?\};/,
+  "Deposit action should generate instructions instead of directly crediting balance.",
+);
+
+assert.match(
+  appSource,
+  /const completeDepositArrival = \(\) => \{[\s\S]*?setDepositStatus\("completed"\);[\s\S]*?setCashBalanceHkd\(depositAmountHkd\);[\s\S]*?setScreen\("bx-deposit-complete"\);[\s\S]*?\};/,
+  "Balance should update only after BeanExchange confirms deposit arrival.",
+);
+
+assert.match(
+  appSource,
+  /const fillTradeOrder = \(\) => \{[\s\S]*?setOrderStatus\("filled"\);[\s\S]*?setCashBalanceHkd\(\(balance\) => balance - TRADE_AMOUNT_HKD\);[\s\S]*?setBtcBalance\(\(balance\) => balance \+ TRADE_BTC_AMOUNT\);[\s\S]*?setTradeOrder\(\{[\s\S]*?status: "filled"[\s\S]*?\}\);[\s\S]*?setScreen\("bx-trade-success"\);[\s\S]*?\};/,
+  "Filled order should update HKD balance, BTC balance, order record, and success screen.",
 );
