@@ -16,7 +16,7 @@ const forbiddenVisibleTerms = [
   "OAuth",
   "VATP",
   "Omnibus",
-  "Bank ID: bb",
+  "Bank ID",
 ];
 
 for (const term of forbiddenVisibleTerms) {

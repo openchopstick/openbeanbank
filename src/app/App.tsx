@@ -553,12 +553,12 @@ function BXRegisterAccount({
   t: (key: string) => string;
 }) {
   const [formData, setFormData] = useState<RegistrationData>({
-    nameEn: initialData.nameEn || "John Doe",
-    nameZh: initialData.nameZh || "陳大文",
-    hkid: initialData.hkid || "A1234567(8)",
-    dob: initialData.dob || "1990-01-15",
-    mobile: initialData.mobile || "+852 9123 4567",
-    email: initialData.email || "john.doe@email.com",
+    nameEn: initialData.nameEn,
+    nameZh: initialData.nameZh,
+    hkid: initialData.hkid,
+    dob: initialData.dob,
+    mobile: initialData.mobile,
+    email: initialData.email,
   });
 
   const readyToSubmit = Object.values(formData).every(Boolean);
