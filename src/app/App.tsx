@@ -205,10 +205,6 @@ export default function App() {
   };
 
   const startBuyBTC = () => {
-    if (cashBalanceHkd < TRADE_AMOUNT_HKD) {
-      setScreen("bx-deposit-method");
-      return;
-    }
     setOrderStatus("confirming");
     setScreen("bx-buy-btc");
   };
@@ -942,7 +938,6 @@ function BXExchange({
   t: (key: string) => string;
 }) {
   const hasPendingActions = !kycVerified || !phoneEmailVerified || !cryptoAssessmentComplete;
-  const canBuyBTC = !hasPendingActions && cashBalanceHkd >= TRADE_AMOUNT_HKD;
 
   return (
     <div className="h-full bg-[#fafafa] flex flex-col">
@@ -986,7 +981,7 @@ function BXExchange({
               {t("depositFunds")}
             </button>
             <button
-              disabled={!canBuyBTC}
+              disabled={hasPendingActions}
               onClick={onBuyBTCClick}
               className="flex-1 bg-white text-black text-xs font-medium py-2 rounded disabled:opacity-50"
             >
@@ -1972,7 +1967,8 @@ const translations: Record<Language, Record<string, string>> = {
     recipient: "Recipient",
     custodyWallet: "Custody Wallet",
     referenceNumber: "Reference Number",
-    externalPaymentNote: "Complete the payment or transfer outside BeanBank, then return here to continue.",
+    externalPaymentNote:
+      "Real payment is initiated outside this BeanExchange page. Use your bank, FPS, payment channel, wallet, or other platform to complete it.",
     paymentCompleted: "I have completed payment",
     transferCompleted: "I have completed transfer",
     trustAccount: "BeanExchange Trust Account",
@@ -2171,7 +2167,7 @@ const translations: Record<Language, Record<string, string>> = {
     recipient: "收款方",
     custodyWallet: "託管錢包",
     referenceNumber: "參考編號",
-    externalPaymentNote: "請在BeanBank以外完成付款或轉賬，完成後返回此處繼續。",
+    externalPaymentNote: "真實付款在此BeanExchange頁面之外發起，請使用您的銀行、FPS、付款渠道、錢包或其他平台完成。",
     paymentCompleted: "我已完成付款",
     transferCompleted: "我已完成轉賬",
     trustAccount: "BeanExchange信託賬戶",

@@ -148,6 +148,7 @@ const requiredTradingCopy = [
   "正在完成資金清算及資產託管",
   "成功買入0.1 BTC",
   "已成交",
+  "真實付款在此BeanExchange頁面之外發起，請使用您的銀行、FPS、付款渠道、錢包或其他平台完成。",
 ];
 
 for (const copy of requiredTradingCopy) {
@@ -204,4 +205,22 @@ assert.match(
   appSource,
   /const fillTradeOrder = \(\) => \{[\s\S]*?setOrderStatus\("filled"\);[\s\S]*?setCashBalanceHkd\(\(balance\) => balance - TRADE_AMOUNT_HKD\);[\s\S]*?setBtcBalance\(\(balance\) => balance \+ TRADE_BTC_AMOUNT\);[\s\S]*?setTradeOrder\(\{[\s\S]*?status: "filled"[\s\S]*?\}\);[\s\S]*?setScreen\("bx-trade-success"\);[\s\S]*?\};/,
   "Filled order should update HKD balance, BTC balance, order record, and success screen.",
+);
+
+assert.match(
+  appSource,
+  /const startBuyBTC = \(\) => \{[\s\S]*?setOrderStatus\("confirming"\);[\s\S]*?setScreen\("bx-buy-btc"\);[\s\S]*?\};/,
+  "Buy action should route to the buy screen so insufficient users can see deposit guidance.",
+);
+
+assert.doesNotMatch(
+  appSource,
+  /const startBuyBTC = \(\) => \{[\s\S]*?cashBalanceHkd < TRADE_AMOUNT_HKD[\s\S]*?setScreen\("bx-deposit-method"\);[\s\S]*?\};/,
+  "Buy action should not redirect insufficient users directly to deposit method.",
+);
+
+assert.match(
+  appSource,
+  /disabled=\{hasPendingActions\}[\s\S]*?onClick=\{onBuyBTCClick\}[\s\S]*?\{t\("buyBTC"\)\}/,
+  "Trading home Buy BTC button should remain clickable after verification, even before deposit.",
 );
