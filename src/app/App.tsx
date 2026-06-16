@@ -1,19 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { ChevronRight, X, Lock, Globe, Menu, Settings, Home, TrendingUp, User, Plus, ArrowRight } from "lucide-react";
+import { ChevronRight, X, Lock, Globe, Settings, Home, TrendingUp, User, Plus, ArrowRight } from "lucide-react";
 
 type Language = "en" | "zh";
 type Screen =
   | "bean-home"
-  | "bean-consent"
   | "bean-settings"
   | "bx-welcome"
+  | "bx-register"
+  | "bx-identity"
+  | "bx-reviewing"
+  | "bx-account-ready"
   | "bx-exchange"
   | "bx-profile"
-  | "bx-kyc-verify-simple"
-  | "bx-kyc-verify-full"
-  | "bx-kyc-address"
-  | "bx-kyc-idv"
-  | "bx-kyc-liveness"
   | "bx-phone-email-verify"
   | "bx-crypto-assessment";
 
@@ -41,29 +39,37 @@ const emptyKYCData: KYCData = {
   occupation: "",
 };
 
-// ⚠️ DEMO DATA ONLY — All personal information below is fictional placeholder
-// data for the interactive prototype. No real PII is stored or processed.
-const beanBankKYCData: KYCData = {
-  nameEn: "John Doe",
-  nameZh: "陳大文",
-  hkid: "A1234567(8)",
-  dob: "1990-01-15",
-  nationality: "Hong Kong",
-  address: "Flat A, 12/F, Tower 1, Central Plaza, Central, Hong Kong",
-  mobile: "+852 9123 4567",
-  email: "john.doe@email.com",
-  occupation: "Software Engineer",
+interface RegistrationData {
+  nameEn: string;
+  nameZh: string;
+  hkid: string;
+  dob: string;
+  mobile: string;
+  email: string;
+}
+
+const emptyRegistrationData: RegistrationData = {
+  nameEn: "",
+  nameZh: "",
+  hkid: "",
+  dob: "",
+  mobile: "",
+  email: "",
 };
 
 export default function App() {
   const [language, setLanguage] = useState<Language>("zh");
   const [screen, setScreen] = useState<Screen>("bean-home");
   const [miniAppOpen, setMiniAppOpen] = useState(false);
-  const [consentGiven, setConsentGiven] = useState(false);
   const [accountOpened, setAccountOpened] = useState(false);
   const [kycVerified, setKycVerified] = useState(false);
   const [phoneEmailVerified, setPhoneEmailVerified] = useState(false);
   const [cryptoAssessmentComplete, setCryptoAssessmentComplete] = useState(false);
+  const [referralSource, setReferralSource] = useState("");
+  const [referralLinked, setReferralLinked] = useState(false);
+  const [registrationData, setRegistrationData] = useState<RegistrationData>(emptyRegistrationData);
+  const [identitySubmitted, setIdentitySubmitted] = useState(false);
+  const [complianceReviewComplete, setComplianceReviewComplete] = useState(false);
   const [kycData, setKycData] = useState<KYCData>(emptyKYCData);
 
   const t = (key: string) => translations[language][key] || key;
@@ -79,66 +85,60 @@ export default function App() {
   };
 
   const handleBannerClick = () => {
-    openMiniApp("bean-consent");
-  };
-
-  const handleConsentContinue = () => {
-    if (accountOpened) {
-      // Already opened account, go directly to exchange
-      setScreen("bx-exchange");
-    } else {
-      // First time, show welcome screen
-      setScreen("bx-welcome");
-    }
+    setReferralSource("BeanBank");
+    openMiniApp(accountOpened ? "bx-exchange" : "bx-welcome");
   };
 
   const handleReset = () => {
-    setConsentGiven(false);
     setAccountOpened(false);
     setKycVerified(false);
     setPhoneEmailVerified(false);
     setCryptoAssessmentComplete(false);
+    setReferralSource("");
+    setReferralLinked(false);
+    setRegistrationData(emptyRegistrationData);
+    setIdentitySubmitted(false);
+    setComplianceReviewComplete(false);
     setKycData(emptyKYCData);
     setMiniAppOpen(false);
     setScreen("bean-home");
   };
 
   const handleOpenAccount = () => {
-    setKycData(beanBankKYCData);
-    setScreen("bx-kyc-verify-simple");
+    setScreen("bx-register");
   };
 
-  const startKycVerification = () => {
-    if (consentGiven) {
-      // Consent given: pre-fill KYC data from Bean Bank
-      setKycData(beanBankKYCData);
-      setScreen("bx-kyc-verify-simple");
-    } else {
-      // No consent: start with empty data for manual entry
-      setKycData(emptyKYCData);
-      setScreen("bx-kyc-verify-full");
-    }
+  const completeRegistration = (data: RegistrationData) => {
+    setRegistrationData(data);
+    setKycData({
+      ...emptyKYCData,
+      nameEn: data.nameEn,
+      nameZh: data.nameZh,
+      hkid: data.hkid,
+      dob: data.dob,
+      mobile: data.mobile,
+      email: data.email,
+      nationality: "Hong Kong",
+    });
+    setScreen("bx-identity");
   };
 
-  const completeSimpleKyc = () => {
-    setScreen("bx-kyc-liveness");
+  const completeIdentityVerification = () => {
+    setIdentitySubmitted(true);
+    setScreen("bx-reviewing");
   };
 
-  const completeFullKycInfo = () => {
-    setScreen("bx-kyc-address");
-  };
-
-  const completeAddressVerification = () => {
-    setScreen("bx-kyc-idv");
-  };
-
-  const completeIdUpload = () => {
-    setScreen("bx-kyc-liveness");
-  };
-
-  const completeLivenessCheck = () => {
-    setKycVerified(true);
+  const completeComplianceReview = () => {
+    setComplianceReviewComplete(true);
+    setReferralLinked(true);
     setAccountOpened(true);
+    setKycVerified(true);
+    setPhoneEmailVerified(true);
+    setCryptoAssessmentComplete(true);
+    setScreen("bx-account-ready");
+  };
+
+  const enterTradingHome = () => {
     setScreen("bx-exchange");
   };
 
@@ -181,108 +181,74 @@ export default function App() {
 
           {/* BeanExchange Mini App */}
           {miniAppOpen && (
-            <>
-              {/* Show Bean Bank in background for entire mini app */}
-              <div className="absolute inset-0 pointer-events-none">
-                <BeanBankHome
-                  language={language}
-                  setLanguage={setLanguage}
-                  beanExchangeOpened={accountOpened}
-                  onBannerClick={handleBannerClick}
-                  onSettingsClick={() => setScreen("bean-settings")}
+            <MiniAppContainer
+              onClose={closeMiniApp}
+              language={language}
+              setLanguage={setLanguage}
+              t={t}
+            >
+              {screen === "bx-welcome" && (
+                <BXWelcome onNext={handleOpenAccount} t={t} />
+              )}
+
+              {screen === "bx-register" && (
+                <BXRegisterAccount
+                  initialData={registrationData}
+                  onNext={completeRegistration}
                   t={t}
                 />
-              </div>
+              )}
 
-              <MiniAppContainer
-                onClose={closeMiniApp}
-                language={language}
-                setLanguage={setLanguage}
-                t={t}
-              >
-                {screen === "bean-consent" && (
-                  <ConsentSheet
-                    language={language}
-                    consent={consentGiven}
-                    setConsent={setConsentGiven}
-                    accountOpened={accountOpened}
-                    onContinue={handleConsentContinue}
-                    onCancel={closeMiniApp}
-                    t={t}
-                  />
-                )}
+              {screen === "bx-identity" && (
+                <BXIdentityVerification
+                  onNext={completeIdentityVerification}
+                  t={t}
+                />
+              )}
 
-                {screen === "bx-welcome" && (
-                  <BXWelcome onNext={handleOpenAccount} t={t} />
-                )}
+              {screen === "bx-reviewing" && (
+                <BXComplianceReview
+                  onNext={completeComplianceReview}
+                  t={t}
+                />
+              )}
 
-                {screen === "bx-exchange" && (
-                  <BXExchange
-                    userName={language === "en" ? kycData.nameEn : kycData.nameZh}
-                    kycVerified={kycVerified}
-                    phoneEmailVerified={phoneEmailVerified}
-                    cryptoAssessmentComplete={cryptoAssessmentComplete}
-                    onKycClick={startKycVerification}
-                    onPhoneEmailClick={() => setScreen("bx-phone-email-verify")}
-                    onCryptoAssessmentClick={() => setScreen("bx-crypto-assessment")}
-                    onProfileClick={() => setScreen("bx-profile")}
-                    t={t}
-                  />
-                )}
+              {screen === "bx-account-ready" && (
+                <BXAccountReady
+                  referralSource={referralSource}
+                  referralLinked={referralLinked}
+                  onNext={enterTradingHome}
+                  t={t}
+                />
+              )}
 
-                {screen === "bx-kyc-verify-simple" && (
-                  <BXKYCVerifySimple
-                    kycData={kycData}
-                    language={language}
-                    onNext={completeSimpleKyc}
-                    t={t}
-                  />
-                )}
+              {screen === "bx-exchange" && (
+                <BXExchange
+                  userName={language === "en" ? kycData.nameEn : kycData.nameZh}
+                  kycVerified={kycVerified}
+                  phoneEmailVerified={phoneEmailVerified}
+                  cryptoAssessmentComplete={cryptoAssessmentComplete}
+                  onPhoneEmailClick={() => setScreen("bx-phone-email-verify")}
+                  onCryptoAssessmentClick={() => setScreen("bx-crypto-assessment")}
+                  onProfileClick={() => setScreen("bx-profile")}
+                  t={t}
+                />
+              )}
 
-                {screen === "bx-kyc-verify-full" && (
-                  <BXKYCVerifyFull
-                    kycData={kycData}
-                    setKycData={setKycData}
-                    onNext={completeFullKycInfo}
-                    t={t}
-                  />
-                )}
+              {screen === "bx-phone-email-verify" && (
+                <BXPhoneEmailVerify
+                  kycData={kycData}
+                  onComplete={completePhoneEmailVerification}
+                  t={t}
+                />
+              )}
 
-                {screen === "bx-kyc-address" && (
-                  <BXKYCAddress
-                    onNext={completeAddressVerification}
-                    t={t}
-                  />
-                )}
-
-                {screen === "bx-kyc-idv" && (
-                  <BXKYCIDV
-                    onNext={completeIdUpload}
-                    t={t}
-                  />
-                )}
-
-                {screen === "bx-kyc-liveness" && (
-                  <BXKYCLiveness
-                    onNext={completeLivenessCheck}
-                    t={t}
-                  />
-                )}
-
-                {screen === "bx-phone-email-verify" && (
-                  <BXPhoneEmailVerify
-                    kycData={kycData}
-                    onComplete={completePhoneEmailVerification}
-                    t={t}
-                  />
-                )}
-
-                {screen === "bx-crypto-assessment" && (
-                  <BXCryptoAssessment
-                    onComplete={completeCryptoAssessment}
-                    t={t}
-                  />
-                )}
+              {screen === "bx-crypto-assessment" && (
+                <BXCryptoAssessment
+                  onComplete={completeCryptoAssessment}
+                  t={t}
+                />
+              )}
 
               {screen === "bx-profile" && (
                 <BXProfile
@@ -293,7 +259,6 @@ export default function App() {
                 />
               )}
             </MiniAppContainer>
-            </>
           )}
         </div>
 
@@ -489,97 +454,6 @@ function BeanBankSettings({
   );
 }
 
-// Consent Sheet
-function ConsentSheet({
-  language,
-  consent,
-  setConsent,
-  accountOpened,
-  onContinue,
-  onCancel,
-  t,
-}: {
-  language: Language;
-  consent: boolean;
-  setConsent: (val: boolean) => void;
-  accountOpened: boolean;
-  onContinue: () => void;
-  onCancel: () => void;
-  t: (key: string) => string;
-}) {
-  const continueDisabled = !accountOpened && !consent;
-
-  return (
-    <div className="h-full bg-white flex flex-col">
-      <div className="flex-1 overflow-y-auto px-6 py-6">
-        <div className="w-12 h-1 bg-[#8e8e93]/30 rounded-full mx-auto mb-6" />
-
-        <h2 className="text-2xl font-semibold text-[#1c1c1e] mb-4">
-          {accountOpened ? t("redirectingToBX") : t("leavingBeanBank")}
-        </h2>
-
-        <p className="text-[#1c1c1e] mb-6 leading-relaxed">
-          {accountOpened ? t("simpleRedirectNotice") : t("redirectNotice")}
-        </p>
-
-        {!accountOpened && (
-          <>
-            <div className="bg-[#f5f5f7] rounded-xl p-4 mb-6">
-              <div className="flex items-start gap-3">
-                <div className="flex-1">
-                  <p className="text-sm text-[#1c1c1e] mb-2">
-                    {t("consentToShare")}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setConsent(!consent)}
-                  className={`w-12 h-7 rounded-full transition-colors ${
-                    consent ? "bg-[#34c759]" : "bg-[#e5e5ea]"
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${
-                      consent ? "translate-x-6" : "translate-x-1"
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-
-            <p className="text-xs text-[#8e8e93] mb-6">{t("riskDisclosure")}</p>
-          </>
-        )}
-      </div>
-
-      {/* Bottom buttons */}
-      <div className="p-6 bg-white border-t border-[rgba(0,0,0,0.08)]">
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            className="flex-1 py-3 px-6 rounded-xl font-semibold text-[#0A4DA2]"
-          >
-            {t("cancel")}
-          </button>
-          <button
-            onClick={() => {
-              if (continueDisabled) return;
-              onContinue();
-            }}
-            disabled={continueDisabled}
-            className={`flex-1 py-3 px-6 rounded-xl font-semibold transition-colors ${
-              continueDisabled
-                ? "bg-[#d1d1d6] text-white cursor-not-allowed"
-                : "bg-[#0A4DA2] text-white"
-            }`}
-          >
-            {accountOpened ? t("go") : t("okContinue")}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // Mini App Container
 function MiniAppContainer({
   onClose,
@@ -597,37 +471,29 @@ function MiniAppContainer({
   const [scrolled, setScrolled] = useState(false);
 
   return (
-    <div className="absolute inset-0 flex items-end z-30 animate-slide-up">
-      {/* Dimmed background */}
-      <div className="absolute inset-0 bg-black/20" />
-
-      {/* Mini App */}
-      <div className="relative w-full h-[90%] bg-white rounded-t-3xl overflow-hidden flex flex-col">
-        {/* Sticky Top Bar */}
-        <div
-          className={`sticky top-0 z-50 flex items-center justify-between px-4 py-3 transition-all ${
-            scrolled ? "bg-white/80 backdrop-blur-md shadow-sm" : "bg-transparent"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#34c759]" />
-            <span className="text-sm font-medium text-[#8e8e93]">{t("secure")}</span>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-[#f5f5f7] rounded-full transition-colors"
-          >
-            <X className="w-5 h-5 text-[#1c1c1e]" />
-          </button>
+    <div className="absolute inset-0 z-30 bg-white flex flex-col">
+      <div
+        className={`sticky top-0 z-50 flex items-center justify-between px-4 py-3 transition-all ${
+          scrolled ? "bg-white/80 backdrop-blur-md shadow-sm" : "bg-white"
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <Lock className="w-4 h-4 text-[#34c759]" />
+          <span className="text-sm font-medium text-[#8e8e93]">{t("secure")}</span>
         </div>
-
-        {/* Scrollable Content */}
-        <div
-          className="flex-1 overflow-y-auto"
-          onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 10)}
+        <button
+          onClick={onClose}
+          className="p-2 hover:bg-[#f5f5f7] rounded-full transition-colors"
         >
-          {children}
-        </div>
+          <X className="w-5 h-5 text-[#1c1c1e]" />
+        </button>
+      </div>
+
+      <div
+        className="flex-1 overflow-y-auto"
+        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 10)}
+      >
+        {children}
       </div>
     </div>
   );
@@ -677,21 +543,191 @@ function BXWelcome({ onNext, t }: { onNext: () => void; t: (key: string) => stri
   );
 }
 
-// Progress Bar Component
-function KYCProgress({ current, total }: { current: number; total: number }) {
+function BXRegisterAccount({
+  initialData,
+  onNext,
+  t,
+}: {
+  initialData: RegistrationData;
+  onNext: (data: RegistrationData) => void;
+  t: (key: string) => string;
+}) {
+  const [formData, setFormData] = useState<RegistrationData>({
+    nameEn: initialData.nameEn || "John Doe",
+    nameZh: initialData.nameZh || "陳大文",
+    hkid: initialData.hkid || "A1234567(8)",
+    dob: initialData.dob || "1990-01-15",
+    mobile: initialData.mobile || "+852 9123 4567",
+    email: initialData.email || "john.doe@email.com",
+  });
+
+  const readyToSubmit = Object.values(formData).every(Boolean);
+
   return (
-    <div className="mb-5">
-      <div className="flex justify-between text-xs text-gray-500 mb-2">
-        <span>
-          Step {current} of {total}
-        </span>
-        <span className="text-[#5856d6] font-medium">{Math.round((current / total) * 100)}%</span>
+    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
+      <div className="flex-1 overflow-y-auto px-5 py-6">
+        <h2 className="text-xl font-bold text-[#1a1a2e] mb-2">{t("registerAccount")}</h2>
+        <p className="text-sm text-gray-600 mb-5">{t("registrationIntro")}</p>
+
+        <div className="space-y-4">
+          {[
+            ["nameEn", t("fullNameEn"), "text"],
+            ["nameZh", t("fullNameZh"), "text"],
+            ["hkid", t("hkid"), "text"],
+            ["dob", t("dob"), "date"],
+            ["mobile", t("phoneNumber"), "tel"],
+            ["email", t("email"), "email"],
+          ].map(([field, label, type]) => (
+            <label key={field} className="block">
+              <span className="block text-xs font-medium text-gray-600 mb-1.5">{label}</span>
+              <input
+                type={type}
+                value={formData[field as keyof RegistrationData]}
+                onChange={(e) =>
+                  setFormData({ ...formData, [field]: e.target.value })
+                }
+                className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:border-[#5856d6] focus:outline-none focus:ring-2 focus:ring-[#5856d6]/20"
+              />
+            </label>
+          ))}
+        </div>
       </div>
-      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-[#5856d6] to-[#7c3aed] transition-all duration-500"
-          style={{ width: `${(current / total) * 100}%` }}
-        />
+
+      <div className="p-5 bg-white border-t border-gray-200">
+        <button
+          onClick={() => onNext(formData)}
+          disabled={!readyToSubmit}
+          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm disabled:opacity-50"
+        >
+          {t("submitPersonalInfo")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BXIdentityVerification({
+  onNext,
+  t,
+}: {
+  onNext: () => void;
+  t: (key: string) => string;
+}) {
+  return (
+    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
+      <div className="flex-1 overflow-y-auto px-5 py-6">
+        <h2 className="text-xl font-bold text-[#1a1a2e] mb-2">{t("identityCheck")}</h2>
+        <p className="text-sm text-gray-600 mb-5">{t("identityCheckIntro")}</p>
+
+        <div className="space-y-4">
+          <div className="border-2 border-dashed border-gray-300 rounded-xl p-5 text-center bg-white">
+            <Plus className="w-7 h-7 text-gray-400 mx-auto mb-2" />
+            <p className="text-sm text-gray-900 font-medium">{t("uploadHKID")}</p>
+            <p className="text-xs text-gray-500 mt-1">{t("frontAndBack")}</p>
+          </div>
+
+          <div className="border-2 border-dashed border-gray-300 rounded-xl p-5 text-center bg-white">
+            <User className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+            <p className="text-sm text-gray-900 font-medium">{t("faceRecognition")}</p>
+            <p className="text-xs text-gray-500 mt-1">{t("faceRecognitionNote")}</p>
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <p className="text-xs text-amber-800 leading-relaxed">{t("identityRiskDisclosure")}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-5 bg-white border-t border-gray-200">
+        <button
+          onClick={onNext}
+          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
+        >
+          {t("submitIdentity")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BXComplianceReview({
+  onNext,
+  t,
+}: {
+  onNext: () => void;
+  t: (key: string) => string;
+}) {
+  const steps = [
+    t("applicationReceived"),
+    t("checkingIdentity"),
+    t("complianceChecking"),
+    t("openingTradingAccount"),
+  ];
+
+  return (
+    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
+      <div className="flex-1 overflow-y-auto px-5 py-6">
+        <h2 className="text-xl font-bold text-[#1a1a2e] mb-2">{t("reviewingApplication")}</h2>
+        <p className="text-sm text-gray-600 mb-6">{t("reviewingApplicationIntro")}</p>
+
+        <div className="space-y-3">
+          {steps.map((step, index) => (
+            <div key={step} className="flex items-center gap-3 bg-white border border-gray-200 rounded-xl p-4">
+              <div className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm font-semibold">
+                {index + 1}
+              </div>
+              <p className="text-sm text-gray-900 font-medium">{step}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="p-5 bg-white border-t border-gray-200">
+        <button
+          onClick={onNext}
+          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
+        >
+          {t("completeReview")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BXAccountReady({
+  referralSource,
+  referralLinked,
+  onNext,
+  t,
+}: {
+  referralSource: string;
+  referralLinked: boolean;
+  onNext: () => void;
+  t: (key: string) => string;
+}) {
+  return (
+    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
+      <div className="flex-1 overflow-y-auto px-5 py-8">
+        <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mb-5">
+          <span className="text-3xl text-emerald-600">✓</span>
+        </div>
+        <h2 className="text-2xl font-bold text-[#1a1a2e] mb-2">{t("accountReady")}</h2>
+        <p className="text-sm text-gray-600 mb-5">{t("accountReadyIntro")}</p>
+
+        {referralLinked && referralSource && (
+          <div className="bg-white border border-gray-200 rounded-xl p-4">
+            <p className="text-sm text-gray-900 font-medium">{t("enteredViaBeanBank")}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="p-5 bg-white border-t border-gray-200">
+        <button
+          onClick={onNext}
+          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
+        >
+          {t("enterTradingHome")}
+        </button>
       </div>
     </div>
   );
@@ -703,7 +739,6 @@ function BXExchange({
   kycVerified,
   phoneEmailVerified,
   cryptoAssessmentComplete,
-  onKycClick,
   onPhoneEmailClick,
   onCryptoAssessmentClick,
   onProfileClick,
@@ -713,7 +748,6 @@ function BXExchange({
   kycVerified: boolean;
   phoneEmailVerified: boolean;
   cryptoAssessmentComplete: boolean;
-  onKycClick: () => void;
   onPhoneEmailClick: () => void;
   onCryptoAssessmentClick: () => void;
   onProfileClick: () => void;
@@ -774,8 +808,8 @@ function BXExchange({
           <div className="px-4 py-3 space-y-2">
             {!kycVerified && (
               <button
-                onClick={onKycClick}
-                className="w-full bg-white border border-gray-200 rounded-lg p-3 hover:border-[#F0B90B] transition-all text-left"
+                disabled
+                className="w-full bg-white border border-gray-200 rounded-lg p-3 text-left opacity-60"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
@@ -917,264 +951,6 @@ function BXExchange({
             <span className="text-[10px] text-gray-500">{t("wallet")}</span>
           </button>
         </div>
-      </div>
-    </div>
-  );
-}
-
-// Simple KYC Verification (consent given - data pre-filled)
-function BXKYCVerifySimple({
-  kycData,
-  language,
-  onNext,
-  t,
-}: {
-  kycData: KYCData;
-  language: Language;
-  onNext: () => void;
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
-      <div className="flex-1 overflow-y-auto px-5 py-6">
-        <h2 className="text-xl font-bold text-[#1a1a2e] mb-1">{t("verifyInformation")}</h2>
-        <div className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-full mb-5">
-          <span className="text-xs text-emerald-700 font-medium">✓ {t("preFilled")}</span>
-        </div>
-
-        <div className="space-y-4">
-          <div className="p-4 bg-white border border-gray-200 rounded-xl">
-            <p className="text-xs text-gray-500 mb-1">{t("fullNameEn")}</p>
-            <p className="text-sm text-gray-900 font-medium">{kycData.nameEn}</p>
-          </div>
-
-          <div className="p-4 bg-white border border-gray-200 rounded-xl">
-            <p className="text-xs text-gray-500 mb-1">{t("fullNameZh")}</p>
-            <p className="text-sm text-gray-900 font-medium">{kycData.nameZh}</p>
-          </div>
-
-          <div className="p-4 bg-white border border-gray-200 rounded-xl">
-            <p className="text-xs text-gray-500 mb-1">{t("hkid")}</p>
-            <p className="text-sm text-gray-900 font-medium">{kycData.hkid}</p>
-            <p className="text-xs text-emerald-600 mt-1.5">✓ {t("sharedByBeanBank")}</p>
-          </div>
-
-          <div className="p-4 bg-white border border-gray-200 rounded-xl">
-            <p className="text-xs text-gray-500 mb-1">{t("dob")}</p>
-            <p className="text-sm text-gray-900 font-medium">{kycData.dob}</p>
-            <p className="text-xs text-emerald-600 mt-1.5">✓ {t("sharedByBeanBank")}</p>
-          </div>
-
-          <div className="p-4 bg-white border border-gray-200 rounded-xl">
-            <p className="text-xs text-gray-500 mb-1">{t("email")}</p>
-            <p className="text-sm text-gray-900 font-medium">{kycData.email}</p>
-            <p className="text-xs text-emerald-600 mt-1.5">✓ {t("sharedByBeanBank")}</p>
-          </div>
-        </div>
-
-        <p className="text-xs text-gray-500 mt-5">{t("reviewAndConfirm")}</p>
-      </div>
-
-      <div className="p-5 bg-white border-t border-gray-200">
-        <button
-          onClick={onNext}
-          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
-        >
-          {t("confirm")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// Full KYC Verification (no consent - manual entry)
-function BXKYCVerifyFull({
-  kycData,
-  setKycData,
-  onNext,
-  t,
-}: {
-  kycData: KYCData;
-  setKycData: (data: KYCData) => void;
-  onNext: () => void;
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
-      <div className="flex-1 overflow-y-auto px-5 py-6">
-        <h2 className="text-xl font-bold text-[#1a1a2e] mb-5">{t("personalDetails")}</h2>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1.5">{t("fullNameEn")}</label>
-            <input
-              type="text"
-              value={kycData.nameEn}
-              onChange={(e) => setKycData({ ...kycData, nameEn: e.target.value })}
-              className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:border-[#5856d6] focus:outline-none focus:ring-2 focus:ring-[#5856d6]/20"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1.5">{t("fullNameZh")}</label>
-            <input
-              type="text"
-              value={kycData.nameZh}
-              onChange={(e) => setKycData({ ...kycData, nameZh: e.target.value })}
-              className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:border-[#5856d6] focus:outline-none focus:ring-2 focus:ring-[#5856d6]/20"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1.5">{t("hkid")}</label>
-            <input
-              type="text"
-              value={kycData.hkid}
-              onChange={(e) => setKycData({ ...kycData, hkid: e.target.value })}
-              className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:border-[#5856d6] focus:outline-none focus:ring-2 focus:ring-[#5856d6]/20"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1.5">{t("dob")}</label>
-            <input
-              type="date"
-              value={kycData.dob}
-              onChange={(e) => setKycData({ ...kycData, dob: e.target.value })}
-              className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:border-[#5856d6] focus:outline-none focus:ring-2 focus:ring-[#5856d6]/20"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1.5">{t("email")}</label>
-            <input
-              type="email"
-              value={kycData.email}
-              onChange={(e) => setKycData({ ...kycData, email: e.target.value })}
-              className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 focus:border-[#5856d6] focus:outline-none focus:ring-2 focus:ring-[#5856d6]/20"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="p-5 bg-white border-t border-gray-200">
-        <button
-          onClick={onNext}
-          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
-        >
-          {t("next")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// Address Verification
-function BXKYCAddress({
-  onNext,
-  t,
-}: {
-  onNext: () => void;
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
-      <div className="flex-1 overflow-y-auto px-5 py-6">
-        <h2 className="text-xl font-bold text-[#1a1a2e] mb-5">{t("addressVerification")}</h2>
-
-        <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center mb-4">
-          <div className="w-14 h-14 bg-gray-100 rounded-lg mx-auto mb-3 flex items-center justify-center">
-            <Plus className="w-7 h-7 text-gray-400" />
-          </div>
-          <p className="text-sm text-gray-900 font-medium mb-1">{t("uploadProofOfAddress")}</p>
-          <p className="text-xs text-gray-500">{t("last3Months")}</p>
-        </div>
-
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-          <p className="text-xs text-blue-800">{t("acceptedDocuments")}</p>
-        </div>
-      </div>
-
-      <div className="p-5 bg-white border-t border-gray-200">
-        <button
-          onClick={onNext}
-          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
-        >
-          {t("next")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// Update BXKYCIDV - remove progress parameter
-function BXKYCIDV({
-  onNext,
-  t,
-}: {
-  onNext: () => void;
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
-      <div className="flex-1 overflow-y-auto px-5 py-6">
-        <h2 className="text-xl font-bold text-[#1a1a2e] mb-5">{t("idVerification")}</h2>
-
-        <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center">
-          <div className="w-14 h-14 bg-gray-100 rounded-lg mx-auto mb-3 flex items-center justify-center">
-            <Plus className="w-7 h-7 text-gray-400" />
-          </div>
-          <p className="text-sm text-gray-900 font-medium mb-1">{t("uploadHKID")}</p>
-          <p className="text-xs text-gray-500">{t("frontAndBack")}</p>
-        </div>
-
-        <p className="text-xs text-gray-500 mt-4">{t("idvNote")}</p>
-      </div>
-
-      <div className="p-5 bg-white border-t border-gray-200">
-        <button
-          onClick={onNext}
-          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
-        >
-          {t("next")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// Update BXKYCLiveness - remove progress parameter
-function BXKYCLiveness({
-  onNext,
-  t,
-}: {
-  onNext: () => void;
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="h-full bg-gradient-to-br from-[#f8f9ff] to-[#e8f4f8] flex flex-col">
-      <div className="flex-1 overflow-y-auto px-5 py-6">
-        <h2 className="text-xl font-bold text-[#1a1a2e] mb-5">{t("livenessCheck")}</h2>
-
-        <div className="aspect-square border-2 border-dashed border-gray-300 rounded-2xl p-8 flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-20 h-20 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center">
-              <User className="w-10 h-10 text-gray-400" />
-            </div>
-            <p className="text-sm text-gray-900 font-medium">{t("takeSelfie")}</p>
-          </div>
-        </div>
-
-        <p className="text-xs text-gray-500 mt-4">{t("livenessNote")}</p>
-      </div>
-
-      <div className="p-5 bg-white border-t border-gray-200">
-        <button
-          onClick={onNext}
-          className="w-full py-3 bg-gradient-to-r from-[#5856d6] to-[#7c3aed] text-white rounded-xl font-semibold text-sm"
-        >
-          {t("complete")}
-        </button>
       </div>
     </div>
   );
@@ -1407,20 +1183,6 @@ const translations: Record<Language, Record<string, string>> = {
     resetTesting: "Reset (Testing)",
     back: "Back",
 
-    // Consent
-    leavingBeanBank: "Enter BeanExchange service",
-    redirectNotice:
-      "You are entering a service provided by BeanExchange. BeanExchange will provide account opening, virtual asset risk disclosure, and trading services.",
-    consentToShare:
-      "We'd like your consent for Bean Bank to share your KYC details with BeanExchange to provide this service.",
-    riskDisclosure:
-      "Virtual assets are high-risk and not covered by the Investor Compensation Fund.",
-    cancel: "Cancel",
-    okContinue: "OK, Continue",
-    redirectingToBX: "Enter BeanExchange service",
-    simpleRedirectNotice: "You are entering the BeanExchange service.",
-    go: "Go",
-
     // Mini App
     secure: "Secure",
 
@@ -1431,7 +1193,26 @@ const translations: Record<Language, Record<string, string>> = {
     vaRiskWarning:
       "Virtual assets are high-risk investments. Prices can be extremely volatile. Trading is conducted by BeanExchange, not Bean Bank.",
     next: "Next",
-    openAccountNow: "Open BeanExchange Account",
+    openAccountNow: "Start Registration",
+    registerAccount: "Register Account",
+    registrationIntro: "Submit your personal information to BeanExchange for account opening review.",
+    submitPersonalInfo: "Submit Personal Information",
+    identityCheck: "Identity Verification",
+    identityCheckIntro: "Complete identity verification directly with BeanExchange.",
+    faceRecognition: "Face Recognition",
+    faceRecognitionNote: "Use a live selfie to confirm your identity.",
+    identityRiskDisclosure: "BeanExchange will review your identity and risk acknowledgements before opening your trading account.",
+    submitIdentity: "Submit Verification",
+    reviewingApplication: "Reviewing Your Application",
+    reviewingApplicationIntro: "BeanExchange is reviewing your identity and account opening application.",
+    applicationReceived: "Application received",
+    checkingIdentity: "Checking identity information",
+    complianceChecking: "Running compliance checks",
+    openingTradingAccount: "Opening trading account",
+    completeReview: "Complete Review",
+    accountReadyIntro: "Your BeanExchange account is ready. You can now deposit funds and trade.",
+    enteredViaBeanBank: "You entered BeanExchange through BeanBank",
+    enterTradingHome: "Enter Trading Home",
 
     // Pending Actions
     pendingActions: "Pending Actions",
@@ -1441,16 +1222,6 @@ const translations: Record<Language, Record<string, string>> = {
     verifyContact: "Verify your contact details",
     cryptoAssessment: "Crypto Knowledge Assessment",
     sfcRequired: "Required by SFC",
-
-    // New KYC Flow
-    verifyInformation: "Verify Your Information",
-    reviewAndConfirm:
-      "Please review and confirm that Bean Bank may provide these KYC details to BeanExchange for this service.",
-    confirm: "Confirm",
-    addressVerification: "Address Verification",
-    uploadProofOfAddress: "Upload proof of address",
-    last3Months: "Utility bill or bank statement (last 3 months)",
-    acceptedDocuments: "Accepted: Utility bills, bank statements, government correspondence",
 
     // Phone/Email Verification
     phoneNumber: "Phone Number",
@@ -1476,14 +1247,12 @@ const translations: Record<Language, Record<string, string>> = {
     hkResident: "I am a Hong Kong resident with a valid HK address",
     age18Plus: "I am 18 years or older",
     personalDetails: "Personal Details",
-    providedInsideBeanBank: "BeanExchange service inside Bean Bank",
-    preFilled: "Provided by Bean Bank",
+    providedInsideBeanBank: "Service provided by BeanExchange",
     fullNameEn: "Full Legal Name (English)",
     fullNameZh: "Full Legal Name (Chinese)",
     hkid: "HKID Number",
     dob: "Date of Birth",
     email: "Email Address",
-    sharedByBeanBank: "Provided by Bean Bank",
     idVerification: "Identity Verification",
     uploadHKID: "Upload your HKID",
     frontAndBack: "Front and back required",
@@ -1559,18 +1328,6 @@ const translations: Record<Language, Record<string, string>> = {
     resetTesting: "重設（測試）",
     back: "返回",
 
-    // Consent
-    leavingBeanBank: "進入BeanExchange服務",
-    redirectNotice:
-      "您即將進入由BeanExchange提供的服務。BeanExchange將提供開戶、虛擬資產風險披露及交易服務。",
-    consentToShare: "我們希望獲得您的同意，由Bean Bank向BeanExchange分享您的資料（KYC詳情）以提供此服務。",
-    riskDisclosure: "虛擬資產屬高風險投資，不受投資者賠償基金保障。",
-    cancel: "取消",
-    okContinue: "確定，繼續",
-    redirectingToBX: "進入BeanExchange服務",
-    simpleRedirectNotice: "您即將進入BeanExchange服務。",
-    go: "前往",
-
     // Mini App
     secure: "安全",
 
@@ -1580,7 +1337,26 @@ const translations: Record<Language, Record<string, string>> = {
       "在Bean Bank內開通BeanExchange賬戶，完成必要檢查後即可交易比特幣、以太坊及其他虛擬資產。",
     vaRiskWarning: "虛擬資產屬高風險投資。價格可能極度波動。交易由BeanExchange進行，而非Bean Bank。",
     next: "下一步",
-    openAccountNow: "開通BeanExchange賬戶",
+    openAccountNow: "開始註冊",
+    registerAccount: "註冊賬戶",
+    registrationIntro: "請向BeanExchange提交個人資料，以進行開戶審核。",
+    submitPersonalInfo: "提交個人資料",
+    identityCheck: "身份認證",
+    identityCheckIntro: "請直接在BeanExchange完成身份認證。",
+    faceRecognition: "人臉識別",
+    faceRecognitionNote: "使用即時自拍確認您的身份。",
+    identityRiskDisclosure: "BeanExchange會審核您的身份資料及風險確認，然後開通交易賬戶。",
+    submitIdentity: "提交認證",
+    reviewingApplication: "正在審核您的申請",
+    reviewingApplicationIntro: "BeanExchange正在審核您的身份資料及開戶申請。",
+    applicationReceived: "已收到開戶申請",
+    checkingIdentity: "正在核驗身份資料",
+    complianceChecking: "正在進行合規檢查",
+    openingTradingAccount: "正在開通交易賬戶",
+    completeReview: "完成審核",
+    accountReadyIntro: "您的BeanExchange賬戶已開通，現在可以入金及交易。",
+    enteredViaBeanBank: "您是透過BeanBank進入BeanExchange服務",
+    enterTradingHome: "進入交易首頁",
 
     // Pending Actions
     pendingActions: "待辦事項",
@@ -1590,15 +1366,6 @@ const translations: Record<Language, Record<string, string>> = {
     verifyContact: "驗證您的聯絡資料",
     cryptoAssessment: "虛擬資產知識測試",
     sfcRequired: "證監會要求",
-
-    // New KYC Flow
-    verifyInformation: "驗證您的資料",
-    reviewAndConfirm: "請檢查並確認Bean Bank可向BeanExchange提供以下KYC資料，以便使用此服務。",
-    confirm: "確認",
-    addressVerification: "地址驗證",
-    uploadProofOfAddress: "上傳地址證明",
-    last3Months: "公用事業賬單或銀行月結單（最近3個月）",
-    acceptedDocuments: "接受：公用事業賬單、銀行月結單、政府信件",
 
     // Phone/Email Verification
     phoneNumber: "電話號碼",
@@ -1624,14 +1391,12 @@ const translations: Record<Language, Record<string, string>> = {
     hkResident: "我是香港居民，擁有有效香港地址",
     age18Plus: "我已年滿18歲或以上",
     personalDetails: "個人資料",
-    providedInsideBeanBank: "Bean Bank內的BeanExchange服務",
-    preFilled: "由Bean Bank提供",
+    providedInsideBeanBank: "服務由BeanExchange提供",
     fullNameEn: "全名（英文）",
     fullNameZh: "全名（中文）",
     hkid: "香港身份證號碼",
     dob: "出生日期",
     email: "電郵地址",
-    sharedByBeanBank: "由Bean Bank提供",
     idVerification: "身份驗證",
     uploadHKID: "上傳您的香港身份證",
     frontAndBack: "需要正面和背面",

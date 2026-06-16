@@ -6,70 +6,16 @@ import assert from "node:assert/strict";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const appSource = readFileSync(resolve(__dirname, "../src/app/App.tsx"), "utf8");
 
-assert.match(
-  appSource,
-  /const continueDisabled = !accountOpened && !consent;/,
-  "ConsentSheet should disable Continue until first-time users grant consent.",
-);
-
-assert.match(
-  appSource,
-  /disabled=\{continueDisabled\}/,
-  "Continue button should use the native disabled attribute.",
-);
-
-assert.match(
-  appSource,
-  /onClick=\{\(\) => \{[\s\S]*?if \(continueDisabled\) return;[\s\S]*?onContinue\(\);[\s\S]*?\}\}/,
-  "Continue button click handler should not continue while disabled.",
-);
-
-assert.match(
-  appSource,
-  /const handleOpenAccount = \(\) => \{[\s\S]*?setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);[\s\S]*?\};/,
-  "Opening a BeanExchange account should first confirm Bean Bank-provided KYC details.",
-);
-
-const handleOpenAccountSource = appSource.match(
-  /const handleOpenAccount = \(\) => \{[\s\S]*?\n  \};/,
-)?.[0];
-
-assert.ok(
-  handleOpenAccountSource,
-  "App should define a handleOpenAccount function.",
-);
-
-assert.match(
-  handleOpenAccountSource,
-  /setKycData\(beanBankKYCData\);[\s\S]*?setScreen\("bx-kyc-verify-simple"\);/,
-  "handleOpenAccount should populate Bean Bank KYC data before routing to KYC confirmation.",
-);
-
-assert.doesNotMatch(
-  handleOpenAccountSource,
-  /setAccountOpened\(true\)/,
-  "Opening a BeanExchange account should not mark the service opened before KYC completion.",
-);
-
-assert.doesNotMatch(
-  handleOpenAccountSource,
-  /setScreen\("bx-exchange"\);/,
-  "handleOpenAccount should not route directly to the BeanExchange trading home.",
-);
-
-assert.match(
-  appSource,
-  /const completeLivenessCheck = \(\) => \{[\s\S]*?setKycVerified\(true\);[\s\S]*?setAccountOpened\(true\);[\s\S]*?setScreen\("bx-exchange"\);[\s\S]*?\};/,
-  "Completing liveness should mark the BeanExchange service opened before entering exchange.",
-);
-
 const forbiddenVisibleTerms = [
   "H5",
+  "Link ID",
   "Client ID",
   "Redirect URL",
   "API Key",
-  "Link ID",
   "Token",
+  "OAuth",
+  "VATP",
+  "Omnibus",
   "Bank ID: bb",
 ];
 
@@ -77,21 +23,85 @@ for (const term of forbiddenVisibleTerms) {
   assert.equal(
     appSource.includes(term),
     false,
-    `Embedded H5 user flow should not expose technical term: ${term}`,
+    `Introducer embedded flow should not expose internal term: ${term}`,
   );
 }
 
-const requiredServiceTerms = [
-  "Enter BeanExchange service",
-  "由BeanExchange提供的服務",
-  "BeanExchange服務已開通",
+const removedKycSharingTerms = [
+  "Bean Bank to share your KYC details",
+  "由Bean Bank向BeanExchange分享",
+  "Provided by Bean Bank",
   "由Bean Bank提供",
+  "preFilled",
+  "sharedByBeanBank",
+  "consentToShare",
+  "bx-kyc-verify-simple",
 ];
 
-for (const term of requiredServiceTerms) {
+for (const term of removedKycSharingTerms) {
   assert.equal(
     appSource.includes(term),
-    true,
-    `Embedded flow should include user-facing service copy: ${term}`,
+    false,
+    `Introducer flow should not keep old BeanBank KYC-sharing path: ${term}`,
   );
 }
+
+const forbiddenSheetClasses = [
+  "h-[90%]",
+  "rounded-t-3xl",
+  "bg-black/20",
+  "animate-slide-up",
+];
+
+for (const className of forbiddenSheetClasses) {
+  assert.equal(
+    appSource.includes(className),
+    false,
+    `BeanExchange service should be full-screen, not a bottom sheet: ${className}`,
+  );
+}
+
+const requiredScreens = [
+  "bx-register",
+  "bx-identity",
+  "bx-reviewing",
+  "bx-account-ready",
+];
+
+for (const screen of requiredScreens) {
+  assert.equal(
+    appSource.includes(screen),
+    true,
+    `Introducer onboarding flow should include screen: ${screen}`,
+  );
+}
+
+const requiredUserCopy = [
+  "開始註冊",
+  "提交個人資料",
+  "提交認證",
+  "正在進行合規檢查",
+  "BeanExchange賬戶已開通",
+  "您是透過BeanBank進入BeanExchange服務",
+  "服務由BeanExchange提供",
+];
+
+for (const copy of requiredUserCopy) {
+  assert.equal(
+    appSource.includes(copy),
+    true,
+    `Introducer onboarding flow should include user copy: ${copy}`,
+  );
+}
+
+assert.match(
+  appSource,
+  /const handleBannerClick = \(\) => \{[\s\S]*?setReferralSource\("BeanBank"\);[\s\S]*?openMiniApp\(accountOpened \? "bx-exchange" : "bx-welcome"\);[\s\S]*?\};/,
+  "BeanBank entry should record referral source and open BeanExchange service.",
+);
+
+assert.match(
+  appSource,
+  /const completeComplianceReview = \(\) => \{[\s\S]*?setComplianceReviewComplete\(true\);[\s\S]*?setReferralLinked\(true\);[\s\S]*?setAccountOpened\(true\);[\s\S]*?setKycVerified\(true\);[\s\S]*?setPhoneEmailVerified\(true\);[\s\S]*?setCryptoAssessmentComplete\(true\);[\s\S]*?setScreen\("bx-account-ready"\);[\s\S]*?\};/,
+  "Compliance completion should open the account, link referral source, and route to success.",
+);
